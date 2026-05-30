@@ -13,10 +13,7 @@ export function toSecondsLabel(value: number) {
 
 export function judgePrize(
   absoluteError: number,
-  preset: Pick<
-    Preset,
-    'firstPrizeError' | 'secondPrizeError' | 'thirdPrizeError'
-  >,
+  preset: Pick<Preset, 'firstPrizeError' | 'secondPrizeError'>,
 ): PrizeRank {
   if (absoluteError <= preset.firstPrizeError) return 'first'
   if (absoluteError <= preset.secondPrizeError) return 'second'
@@ -47,12 +44,8 @@ export function validatePreset(preset: Preset) {
   }
   if (preset.firstPrizeError < 0) errors.push('1等の誤差は0以上にしてください。')
   if (preset.secondPrizeError < 0) errors.push('2等の誤差は0以上にしてください。')
-  if (preset.thirdPrizeError < 0) errors.push('3等の誤差は0以上にしてください。')
   if (preset.firstPrizeError > preset.secondPrizeError) {
     errors.push('1等の誤差は2等以下にしてください。')
-  }
-  if (preset.secondPrizeError > preset.thirdPrizeError) {
-    errors.push('2等の誤差は3等以下にしてください。')
   }
   if (!/^#[0-9a-fA-F]{6}$/.test(preset.themeColor)) {
     errors.push('テーマカラーは #RRGGBB 形式にしてください。')
@@ -79,7 +72,6 @@ export function normalizePreset(raw: unknown): Preset {
     visibleUntilSeconds: numberFromUnknown(value.visibleUntilSeconds, 5),
     firstPrizeError: numberFromUnknown(value.firstPrizeError, 0.2),
     secondPrizeError: numberFromUnknown(value.secondPrizeError, 0.5),
-    thirdPrizeError: numberFromUnknown(value.thirdPrizeError, 1),
     themeColor:
       typeof value.themeColor === 'string' && value.themeColor.trim()
         ? value.themeColor.trim()

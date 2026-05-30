@@ -7,7 +7,6 @@ export type Preset = {
   visibleUntilSeconds: number
   firstPrizeError: number
   secondPrizeError: number
-  thirdPrizeError: number
   themeColor: string
 }
 

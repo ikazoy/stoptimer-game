@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'app-icon.svg'],
       manifest: {
-        name: 'ぴったりストップ',
-        short_name: 'ぴったりストップ',
+        name: 'ぴたっとストップ',
+        short_name: 'ぴたっとストップ',
         description: '指定秒数ぴったりを狙うストップタイマーゲーム',
         theme_color: '#ffcf33',
         background_color: '#fff7df',

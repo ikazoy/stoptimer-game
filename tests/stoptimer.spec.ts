@@ -9,8 +9,21 @@ const quickPreset = {
       visibleUntilSeconds: 0.2,
       firstPrizeError: 0.4,
       secondPrizeError: 0.8,
-      thirdPrizeError: 1.2,
       themeColor: '#00a878',
+    },
+  ],
+}
+
+const missPreset = {
+  presets: [
+    {
+      id: 'miss-e2e',
+      name: 'E2E 3等固定',
+      targetSeconds: 0.1,
+      visibleUntilSeconds: 0.1,
+      firstPrizeError: 0.01,
+      secondPrizeError: 0.02,
+      themeColor: '#f97316',
     },
   ],
 }
@@ -26,10 +39,13 @@ async function openAdmin(page: import('@playwright/test').Page) {
 test('デフォルトプリセットが表示される', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { name: 'ぴったりストップ' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /かんたん 10秒/ })).toContainText('10.0秒まで見える')
-  await expect(page.getByRole('button', { name: /ふつう 10秒/ })).toContainText('7.0秒まで見える')
-  await expect(page.getByRole('button', { name: /むずかしい 15秒/ })).toContainText('3.0秒まで見える')
+  await expect(page.getByRole('heading', { name: 'ぴたっとストップ' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /かんたん/ })).toContainText('7.0秒まで見える')
+  await expect(page.getByRole('button', { name: /かんたん/ })).toContainText('誤差0.1秒で1等！')
+  await expect(page.getByRole('button', { name: /ふつう/ })).toContainText('3.0秒まで見える')
+  await expect(page.getByRole('button', { name: /ふつう/ })).toContainText('誤差0.2秒で1等！')
+  await expect(page.getByRole('button', { name: /むずかしい/ })).toContainText('3.0秒まで見える')
+  await expect(page.getByRole('button', { name: /むずかしい/ })).toContainText('誤差0.1秒で1等！')
 })
 
 test('JSON追加からゲームを遊び、もう一回できる', async ({ page }) => {
@@ -51,6 +67,22 @@ test('JSON追加からゲームを遊び、もう一回できる', async ({ page
   await expect(page.getByRole('button', { name: 'スタート' })).toBeVisible()
 })
 
+test('2等の誤差を超えても3等になる', async ({ page }) => {
+  await openAdmin(page)
+
+  await page.getByLabel('JSON入力').fill(JSON.stringify(missPreset))
+  await page.getByLabel('置き換え').check()
+  await page.getByRole('button', { name: '読み込み' }).click()
+  await page.getByRole('button', { name: 'プレイヤー画面' }).click()
+
+  await page.getByRole('button', { name: /E2E 3等固定/ }).click()
+  await page.getByRole('button', { name: 'スタート' }).click()
+  await page.waitForTimeout(350)
+  await page.getByRole('button', { name: 'ストップ！' }).click()
+
+  await expect(page.getByRole('heading', { name: '3等' })).toBeVisible()
+})
+
 test('プリセットの追加、編集、削除ができる', async ({ page }) => {
   await openAdmin(page)
 
@@ -60,7 +92,6 @@ test('プリセットの追加、編集、削除ができる', async ({ page }) 
   await page.getByLabel('表示秒数').fill('1')
   await page.getByLabel('1等 誤差').fill('0.2')
   await page.getByLabel('2等 誤差').fill('0.5')
-  await page.getByLabel('3等 誤差').fill('1')
   await page.getByRole('button', { name: '保存' }).click()
   await expect(page.getByText('テスト追加')).toBeVisible()
 
@@ -86,7 +117,6 @@ test('目標秒数を変更でき、表示秒数が目標を超えると保存�
   await page.getByLabel('表示秒数').fill('7')
   await page.getByLabel('1等 誤差').fill('0.2')
   await page.getByLabel('2等 誤差').fill('0.5')
-  await page.getByLabel('3等 誤差').fill('1')
   await page.getByRole('button', { name: '保存' }).click()
   await expect(page.getByText('表示秒数は目標秒数以下にしてください。')).toBeVisible()
   await expect(page.getByText('5秒チャレンジ', { exact: true })).toHaveCount(0)
@@ -105,7 +135,7 @@ test('JSON置き換えと書き出しができる', async ({ page }) => {
   await page.getByRole('button', { name: '読み込み' }).click()
   await expect(page.getByText('置き換えました。')).toBeVisible()
   await expect(page.getByText('E2E 0.2秒')).toBeVisible()
-  await expect(page.getByText('かんたん 10秒')).toHaveCount(0)
+  await expect(page.getByText('かんたん', { exact: true })).toHaveCount(0)
 
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: '書き出し' }).click()
@@ -124,5 +154,5 @@ test('Service Worker経由でオフライン再読み込みできる', async ({ 
   await context.setOffline(true)
   await page.reload({ waitUntil: 'domcontentloaded' })
 
-  await expect(page.getByRole('heading', { name: 'ぴったりストップ' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'ぴたっとストップ' })).toBeVisible()
 })

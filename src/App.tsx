@@ -49,7 +49,6 @@ const emptyPreset: Preset = {
   visibleUntilSeconds: 5,
   firstPrizeError: 0.2,
   secondPrizeError: 0.5,
-  thirdPrizeError: 1,
   themeColor: '#2f80ed',
 }
 
@@ -149,7 +148,7 @@ function HomeScreen({
       <header className="top-bar">
         <div>
           <p className="eyebrow">チャレンジゲーム</p>
-          <h1>ぴったりストップ</h1>
+          <h1>ぴたっとストップ</h1>
         </div>
         <button
           className="icon-button admin-gear"
@@ -178,6 +177,9 @@ function HomeScreen({
             </span>
             <span className="preset-card__rule">
               {toSecondsLabel(preset.visibleUntilSeconds)}まで見える
+            </span>
+            <span className="preset-card__prize">
+              誤差{toSecondsLabel(preset.firstPrizeError)}で1等！
             </span>
           </button>
         ))}
@@ -591,17 +593,6 @@ function PresetForm({
             step="0.1"
             value={draft.secondPrizeError}
             onChange={(event) => updateNumber('secondPrizeError', event.target.value)}
-          />
-        </label>
-        <label>
-          3等 誤差
-          <input
-            aria-label="3等 誤差"
-            type="number"
-            min="0"
-            step="0.1"
-            value={draft.thirdPrizeError}
-            onChange={(event) => updateNumber('thirdPrizeError', event.target.value)}
           />
         </label>
         <label>
